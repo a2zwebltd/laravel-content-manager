@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace A2ZWeb\ContentManager\Nova;
 
+use A2ZWeb\ContentManager\Nova\Presets\SafeMarkdownPreset;
 use A2ZWeb\ContentManager\Support\Models;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Nova\Fields\BelongsToMany;
@@ -63,6 +64,8 @@ class BlogPost extends Resource
                 ->hideFromIndex(),
 
             Markdown::make('Content', 'content')
+                // Previewed without raw HTML: content can be written over /mcp/content.
+                ->preset('safe', SafeMarkdownPreset::class)
                 ->hideFromIndex(),
 
             Text::make('YouTube Embed', 'youtube_embed')

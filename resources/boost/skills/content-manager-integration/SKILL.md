@@ -153,7 +153,7 @@ class BlogPost extends \A2ZWeb\ContentManager\Models\BlogPost
 // the alias 'blog_post' for parent and subclass alike.
 ```
 
-**Nova subclassing.** Extend `A2ZWeb\ContentManager\Nova\BlogPost` (etc.) in `app/Nova`, call `parent::fields($request)` and add to it. Set `nova.register_resources => false` so the package doesn't register its own copy next to yours. Then register every resource you still want, e.g. `Nova::resources([\A2ZWeb\ContentManager\Nova\Chunk::class])`. Package resources resolve `newModel()` through `models.*`.
+**Nova subclassing.** Extend `A2ZWeb\ContentManager\Nova\BlogPost` (etc.) in `app/Nova`, call `parent::fields($request)` and add to it. Set `nova.register_resources => false` so the package doesn't register its own copy next to yours. Then register every resource you still want, e.g. `Nova::resources([\A2ZWeb\ContentManager\Nova\Chunk::class])`. Package resources resolve `newModel()` through `models.*`. The content and FAQ answer fields render stored content safely: `Markdown` fields use the `safe` preset (`Nova\Presets\SafeMarkdownPreset`) and the FAQ detail view shows the answer through `Support\SafeHtml::faqAnswer()`. Content can be written over `/mcp/content`, so when you replace one of these fields in a subclass or an app-owned resource, keep the same renderer, or stored markup runs as script in the operator's Nova session.
 
 **Writing content from code.** Use per-record Eloquent: `Models::faq()::query()->where('group', 'home')->each(fn ($faq) => $faq->update(['answer' => …]))`, not `->update([...])` on the query. After a direct pivot or media write, call `$post->announceContentChange()`.
 

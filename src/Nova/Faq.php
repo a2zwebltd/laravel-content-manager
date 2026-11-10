@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace A2ZWeb\ContentManager\Nova;
 
 use A2ZWeb\ContentManager\Support\Models;
+use A2ZWeb\ContentManager\Support\SafeHtml;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Nova\Fields\DateTime;
 use Laravel\Nova\Fields\ID;
@@ -46,7 +47,14 @@ class Faq extends Resource
 
             Trix::make('Answer')
                 ->rules('required')
-                ->hideFromIndex(),
+                ->onlyOnForms(),
+
+            // Trix's detail view renders the raw value as HTML; an answer written
+            // over /mcp/content must not run script in an operator's session, so
+            // the detail view shows it through the allowlist instead.
+            Text::make('Answer', fn (): string => SafeHtml::faqAnswer($this->answer))
+                ->asHtml()
+                ->onlyOnDetail(),
 
             Text::make('Group')
                 ->sortable()
