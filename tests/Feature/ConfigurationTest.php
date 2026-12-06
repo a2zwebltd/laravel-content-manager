@@ -44,6 +44,13 @@ it('estimates reading time at the configured speed', function (): void {
     expect(Markdown::readingTime($words))->toBe(4);
 });
 
+it('counts words in any script', function (): void {
+    expect(Markdown::wordCount('Перевірте текст ШІ перед поданням'))->toBe(5)
+        ->and(Markdown::wordCount('Zażółć gęślą jaźń, déjà vu'))->toBe(5)
+        ->and(Markdown::wordCount("**Bold** [link](https://example.com) and it's 2026"))->toBe(5)
+        ->and(Markdown::readingTime(str_repeat('слово ', 440)))->toBe(2);
+});
+
 it('never reports less than a minute', function (): void {
     expect(Markdown::readingTime('Three little words'))->toBe(1);
 });

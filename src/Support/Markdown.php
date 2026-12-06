@@ -29,9 +29,21 @@ class Markdown
         return max(1, (int) round(self::wordCount($markdown) / $wpm));
     }
 
+    /**
+     * Words in any script. str_word_count() knows only ASCII letters: it
+     * counted a Ukrainian post as a handful of words and split every accented
+     * Latin word in two. Runs of letters, digits and joining marks count as
+     * one word; scripts written without spaces count a word per character.
+     */
     public static function wordCount(?string $markdown): int
     {
-        return str_word_count(strip_tags((string) $markdown));
+        // Link and image targets are addresses, not words the reader reads.
+        $text = (string) preg_replace('/\]\([^)\s]*(?:\s+"[^"]*")?\)/u', ']', strip_tags((string) $markdown));
+
+        $ideographs = (int) preg_match_all('/[\p{Han}\p{Hiragana}\p{Katakana}]/u', $text);
+        $text = (string) preg_replace('/[\p{Han}\p{Hiragana}\p{Katakana}]/u', ' ', $text);
+
+        return $ideographs + (int) preg_match_all("/[\p{L}\p{N}][\p{L}\p{N}\p{M}'’-]*/u", $text);
     }
 
     /** Plain text, for meta descriptions and search snippets. */
