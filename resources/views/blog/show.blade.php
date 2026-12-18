@@ -14,9 +14,27 @@
             'dateModified' => $post->updated_at?->toIso8601String(),
             'image' => $post->getFirstMediaUrl('main', 'full_size') ?: null,
             'mainEntityOfPage' => url()->current(),
+            'citation' => array_map(fn (array $source) => [
+                '@type' => 'CreativeWork',
+                'name' => $source['title'],
+                'url' => $source['url'],
+            ], $post->sources) ?: null,
         ]);
+        // Only what the page shows: the same questions and answers, word for word.
+        $faqJsonLd = $post->questions === [] ? null : [
+            '@context' => 'https://schema.org',
+            '@type' => 'FAQPage',
+            'mainEntity' => array_map(fn (array $item) => [
+                '@type' => 'Question',
+                'name' => $item['question'],
+                'acceptedAnswer' => ['@type' => 'Answer', 'text' => $item['answer']],
+            ], $post->questions),
+        ];
     @endphp
-    <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+    @if ($faqJsonLd)
+        <script type="application/ld+json">{!! json_encode($faqJsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+    @endif
 @endpush
 
 @section('content')
@@ -37,6 +55,27 @@
         @endif
 
         {!! $post->renderedContent() !!}
+
+        @if ($post->questions !== [])
+            <section class="cm-questions">
+                <h2>Questions and answers</h2>
+                @foreach ($post->questions as $item)
+                    <h3>{{ $item['question'] }}</h3>
+                    <p>{!! nl2br(e($item['answer'])) !!}</p>
+                @endforeach
+            </section>
+        @endif
+
+        @if ($post->sources !== [])
+            <section class="cm-sources">
+                <h2>Sources</h2>
+                <ol>
+                    @foreach ($post->sources as $source)
+                        <li><a href="{{ $source['url'] }}" rel="noopener" target="_blank">{{ $source['title'] }}</a>@isset($source['note']), {{ $source['note'] }}@endisset</li>
+                    @endforeach
+                </ol>
+            </section>
+        @endif
 
         @if ($post->tags->isNotEmpty())
             <p>

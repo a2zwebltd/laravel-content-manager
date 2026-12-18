@@ -43,6 +43,7 @@ php artisan vendor:publish --tag=content-manager-views
 ## Features
 
 - **Blog** — markdown posts with intro, subtitle, SEO meta, promotion flag, soft deletes, scheduled publishing, LIKE search, related posts (tags → categories → latest) and chronological neighbours.
+- **Sources and Q&A** — each post can carry a list of sources (title, official URL, note), rendered under the post and emitted as schema.org `citation`, and an optional question-and-answer block emitted as an `FAQPage`. Both are editable in Nova (Repeater) and over MCP.
 - **Taxonomy** — categories and polymorphic tags, both with their own landing pages and descriptions.
 - **Pages** — database-backed CMS pages whose route binding is scoped to published rows, so a draft 404s rather than leaking.
 - **FAQ** — ordered entries, optionally grouped so each page renders its own set.

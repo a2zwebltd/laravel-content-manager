@@ -79,6 +79,8 @@ ls app/Models | grep -iE 'blogpost|contentcategory|^tag|^page|^faq|^chunk'
 
 Render bodies with `$post->renderedContent()` / `$page->renderedContent()`; reading time is `$post->readingTime()`.
 
+**Sources and Q&A (since v1.2.0).** `$post->sources` is always a list of `['title', 'url', 'note'?]` and `$post->questions` a list of `['question', 'answer']` (casts `Casts\AsSourceList` / `AsQuestionList`; never null, `[]` when empty). The casts drop incomplete entries and non-http(s) URLs on read and write, so render them without re-checking. Answers are plain text: print them with `e()` (plus `nl2br`) and copy the same text into the FAQPage JSON-LD; emit sources as `citation` (`CreativeWork` with `name` + `url`). A host with its own `blog_show` view must add both blocks itself. Columns come from migration `2020_01_01_000300_add_sources_and_questions_to_blog_posts` (run `php artisan migrate` after upgrading). In Nova they are Repeater fields stored as plain lists by `Nova\Presets\JsonListPreset` (Nova ≥ 4.28; a subclass that rebuilds `fields()` keeps them by keeping the parent's `sources` / `questions` fields).
+
 **Events.** `ContentSaved` / `ContentDeleted` (`public Model $model`, `type()` returns `blog_post`, `faq`, …) fire from Eloquent `created`/`updated`/`restored`/`deleted` on every package model, including MCP writes. They are gated by `events.enabled`. Listeners:
 - `FlushResponseCache` calls `ResponseCache::clear()` when `spatie/laravel-responsecache` is installed and `flush_response_cache` is true. It does nothing when `APP_ENV=testing`.
 - `RunContentChangeHooks` calls each class-string in `events.on_change` as `app($class)($event)`. It **does** run in testing.
@@ -159,6 +161,7 @@ class BlogPost extends \A2ZWeb\ContentManager\Models\BlogPost
 
 ## Gotchas
 
+- Writing `sources` / `questions` with `DB::table()` bypasses the casts: entries are not normalised and nothing is announced. Set them on the model and `save()`.
 - Query-builder `->update()` / `->delete()`, `DB::table()` and raw SQL skip `ContentSaved`/`ContentDeleted`: no cache flush, no `on_change`, and a stale `Chunk::getByCode()` for up to `chunks.cache_ttl`. Data migrations count too.
 - `DB::table('taggables')->insert()` must write `'taggable_type' => 'blog_post'`.
 - `/blog/tag/{tag:slug}` hands a model to a `string` parameter and breaks. Keep plain `{tag}`.

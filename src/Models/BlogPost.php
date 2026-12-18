@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace A2ZWeb\ContentManager\Models;
 
+use A2ZWeb\ContentManager\Casts\AsQuestionList;
+use A2ZWeb\ContentManager\Casts\AsSourceList;
 use A2ZWeb\ContentManager\Concerns\FiresContentEvents;
 use A2ZWeb\ContentManager\Concerns\ResolvesMorphAlias;
 use A2ZWeb\ContentManager\Database\Factories\BlogPostFactory;
@@ -47,6 +49,8 @@ class BlogPost extends Model implements HasMedia
         'meta_title',
         'meta_description',
         'meta_keywords',
+        'sources',
+        'questions',
     ];
 
     /** @return array<string, string> */
@@ -55,6 +59,9 @@ class BlogPost extends Model implements HasMedia
         return [
             'published_at' => 'datetime',
             'is_promoted' => 'boolean',
+            // Lists of {title, url, note?} and {question, answer}; always a list, never null.
+            'sources' => AsSourceList::class,
+            'questions' => AsQuestionList::class,
         ];
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace A2ZWeb\ContentManager\Mcp\Tools;
 
 use A2ZWeb\ContentManager\Mcp\Concerns\AuthorizesAbilities;
+use A2ZWeb\ContentManager\Mcp\Concerns\HandlesPostLists;
 use A2ZWeb\ContentManager\Mcp\Concerns\PresentsContent;
 use A2ZWeb\ContentManager\Mcp\Concerns\ResolvesRecords;
 use A2ZWeb\ContentManager\Support\Models;
@@ -22,6 +23,7 @@ use Laravel\Mcp\Server\Tool;
 class CreatePost extends Tool
 {
     use AuthorizesAbilities;
+    use HandlesPostLists;
     use PresentsContent;
     use ResolvesRecords;
 
@@ -47,6 +49,7 @@ class CreatePost extends Tool
             'category_slugs.*' => 'string',
             'tag_slugs' => 'array',
             'tag_slugs.*' => 'string',
+            ...$this->postListRules(),
         ], [
             'title.required' => 'A post needs a title.',
             'content.required' => 'A post needs a markdown body in "content".',
@@ -77,6 +80,8 @@ class CreatePost extends Tool
             'youtube_embed' => $validated['youtube_embed'] ?? null,
             'is_promoted' => $validated['is_promoted'] ?? false,
             'published_at' => $validated['published_at'] ?? null,
+            'sources' => $validated['sources'] ?? null,
+            'questions' => $validated['questions'] ?? null,
         ]);
 
         $missing = $this->syncTaxonomy($post, $validated['category_slugs'] ?? null, $validated['tag_slugs'] ?? null);
@@ -108,6 +113,7 @@ class CreatePost extends Tool
             'published_at' => $schema->string()->description('ISO date to publish at. Omit to leave it a draft.'),
             'category_slugs' => $schema->array()->items($schema->string())->description('Existing category slugs — see content://taxonomy.'),
             'tag_slugs' => $schema->array()->items($schema->string())->description('Tag slugs. Tags that do not exist yet are created.'),
+            ...$this->postListSchema($schema),
         ];
     }
 }

@@ -17,7 +17,7 @@ orders, settings or any other part of the host application.
 
 | Content type | What it is |
 |---|---|
-| Posts | The blog. Markdown body, SEO meta, categories, tags, a featured image, draft/published/scheduled state, soft deletes. |
+| Posts | The blog. Markdown body, SEO meta, categories, tags, a featured image, sources, an optional Q&A block, draft/published/scheduled state, soft deletes. |
 | Categories | A small, deliberate taxonomy. Editorial structure — do not invent new ones casually. |
 | Tags | A large, free-form taxonomy. Created on demand when attached to a post. |
 | Pages | Standing CMS pages (about, privacy, terms and the like). |
@@ -65,8 +65,8 @@ either `slug` or `id` — pass one.
 |---|---|
 | `list-posts` | `status` (any·published·draft·trashed), `search`, `category`, `tag`, `per_page` (1–100, default 25), `page` |
 | `get-post` | `slug` / `id`, `with_content` (default true) |
-| `create-post` | `title`*, `content`*, `slug`, `subtitle`, `intro`, `meta_title`, `meta_description`, `meta_keywords`, `youtube_embed`, `is_promoted`, `published_at`, `category_slugs[]`, `tag_slugs[]` |
-| `update-post` | `slug` / `id`, plus any field above; `new_slug` renames |
+| `create-post` | `title`*, `content`*, `slug`, `subtitle`, `intro`, `meta_title`, `meta_description`, `meta_keywords`, `youtube_embed`, `is_promoted`, `published_at`, `category_slugs[]`, `tag_slugs[]`, `sources[]` (`{title, url, note?}`: official texts the post names, shown under it and emitted as `citation`), `questions[]` (`{question, answer}`, plain text: a Q&A block emitted as an FAQPage) |
+| `update-post` | `slug` / `id`, plus any field above; `new_slug` renames; list fields replace the whole list and `[]` clears it |
 | `publish-post` | `slug` / `id`, `published_at` (future date schedules it) |
 | `unpublish-post` | `slug` / `id` |
 | `delete-post` | `slug` / `id`, `force` (default false) |

@@ -87,7 +87,9 @@ One record, one Eloquent `save()`/`create()`/`update()`/`delete()` at a time. Qu
 - **Soft-deleted posts keep their slug.** `create-post` with that slug is refused ("already taken by post #N (soft-deleted)"). Use `restore-post` or another slug.
 - **`delete-post` with `force: true` is permanent.** So is `delete-faq`: FAQs are hard-deleted.
 - **Categories are only created on request.** Unknown `category_slugs` come back in `unknown_categories` and are not created. Tags are created on the fly. Ask a human before `create-category`.
-- **`category_slugs` / `tag_slugs` replace** the current set on `update-post`. Pass the full list.
+- **`category_slugs` / `tag_slugs` replace** the current set on `update-post`. Pass the full list. So do `sources` and `questions`; `[]` removes the block.
+- **`sources`** (`[{title, url, note?}]`) lists only documents the post text names (a statute, a ruling, a guideline), each linked to its official text: the legislation portal, the court or the issuing body. Never a source the text does not rely on, never a blog or a commercial database. `note` holds the provisions cited, e.g. `art. 233 § 1`.
+- **`questions`** (`[{question, answer}]`) is optional and plain text. Answer only what the post itself says: the block is published as an FAQPage, so an answer that adds a claim adds it to the structured data too.
 - **`new_slug` changes the URL**, so old links break. Only on explicit request.
 - **Pages are usually legal text.** Edit privacy or terms wording only on explicit instruction. A new page slug also needs the host's route whitelist.
 - **`is_promoted`** is the site owner's call.

@@ -36,6 +36,8 @@ trait PresentsContent
             'word_count' => Markdown::wordCount((string) $post->content),
             'reading_minutes' => $post->readingTime(),
             'image_url' => ($url = $post->getFirstMediaUrl('main')) !== '' ? $url : null,
+            'sources' => $post->sources ?: null,
+            'questions' => $post->questions ?: null,
             'content' => $withContent ? (string) $post->content : null,
         ], static fn ($value) => $value !== null);
     }

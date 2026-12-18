@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace A2ZWeb\ContentManager\Mcp\Tools;
 
 use A2ZWeb\ContentManager\Mcp\Concerns\AuthorizesAbilities;
+use A2ZWeb\ContentManager\Mcp\Concerns\HandlesPostLists;
 use A2ZWeb\ContentManager\Mcp\Concerns\PresentsContent;
 use A2ZWeb\ContentManager\Mcp\Concerns\ResolvesRecords;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -20,6 +21,7 @@ use Laravel\Mcp\Server\Tool;
 class UpdatePost extends Tool
 {
     use AuthorizesAbilities;
+    use HandlesPostLists;
     use PresentsContent;
     use ResolvesRecords;
 
@@ -47,6 +49,7 @@ class UpdatePost extends Tool
             'category_slugs.*' => 'string',
             'tag_slugs' => 'array',
             'tag_slugs.*' => 'string',
+            ...$this->postListRules(),
         ]);
 
         $post = $this->findPost($validated);
@@ -70,6 +73,14 @@ class UpdatePost extends Tool
 
         if (array_key_exists('is_promoted', $validated)) {
             $changes['is_promoted'] = $validated['is_promoted'];
+        }
+
+        // An empty list is a deliberate change (it removes the block), so these
+        // two are taken whenever they are passed, not only when non-empty.
+        foreach (['sources', 'questions'] as $list) {
+            if (array_key_exists($list, $validated)) {
+                $changes[$list] = $validated[$list] ?? [];
+            }
         }
 
         // Pivots first, save last: a column change then announces the edit
@@ -111,6 +122,7 @@ class UpdatePost extends Tool
             'published_at' => $schema->string()->description('ISO date. Use publish-post / unpublish-post for the common cases.'),
             'category_slugs' => $schema->array()->items($schema->string())->description('Replaces the current categories.'),
             'tag_slugs' => $schema->array()->items($schema->string())->description('Replaces the current tags.'),
+            ...$this->postListSchema($schema, replaces: true),
         ];
     }
 }

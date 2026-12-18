@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace A2ZWeb\ContentManager\Nova;
 
+use A2ZWeb\ContentManager\Nova\Presets\JsonListPreset;
 use A2ZWeb\ContentManager\Nova\Presets\SafeMarkdownPreset;
+use A2ZWeb\ContentManager\Nova\Repeatables\Question;
+use A2ZWeb\ContentManager\Nova\Repeatables\Source;
 use A2ZWeb\ContentManager\Support\Models;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Nova\Fields\BelongsToMany;
@@ -14,6 +17,7 @@ use Laravel\Nova\Fields\ID;
 use Laravel\Nova\Fields\Image;
 use Laravel\Nova\Fields\Markdown;
 use Laravel\Nova\Fields\MorphToMany;
+use Laravel\Nova\Fields\Repeater;
 use Laravel\Nova\Fields\Slug;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\Textarea;
@@ -99,6 +103,8 @@ class BlogPost extends Resource
                 })
                 ->hideFromIndex(),
 
+            ...$this->listFields(),
+
             BelongsToMany::make('Categories', 'categories', ContentCategory::class),
 
             MorphToMany::make('Tags', 'tags', Tag::class),
@@ -129,6 +135,34 @@ class BlogPost extends Resource
                 ->hideWhenCreating()
                 ->readonly()
                 ->copyable(),
+        ];
+    }
+
+    /**
+     * Sources and the question and answer block, as repeaters stored as plain
+     * JSON lists. Nova added the Repeater field in 4.28; on an older Nova the
+     * two lists stay editable over MCP only.
+     *
+     * @return array<int, mixed>
+     */
+    protected function listFields(): array
+    {
+        if (! class_exists(Repeater::class)) {
+            return [];
+        }
+
+        return [
+            Repeater::make('Sources', 'sources')
+                ->repeatables([Source::make()])
+                ->preset(new JsonListPreset)
+                ->help('The statutes, rulings and documents the post names, linked to their official text. Shown under the post and emitted as citation in the structured data.')
+                ->hideFromIndex(),
+
+            Repeater::make('Questions & answers', 'questions')
+                ->repeatables([Question::make()])
+                ->preset(new JsonListPreset)
+                ->help('Optional. Shown at the end of the post and emitted as an FAQPage; only what is shown goes into the structured data.')
+                ->hideFromIndex(),
         ];
     }
 

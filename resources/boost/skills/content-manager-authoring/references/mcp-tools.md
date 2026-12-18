@@ -16,15 +16,15 @@
 |---|---|---|
 | `list-posts` | `status` (any·published·draft·trashed), `search`, `category`, `tag`, `per_page` (1–100, default 25), `page` | Returns `total`, `page`, `last_page`, `posts[]`. Newest first. |
 | `get-post` | `slug`/`id`, `with_content` (default true) | Includes soft-deleted posts. |
-| `create-post` | `title`*, `content`*, `slug`, `subtitle`, `intro`, `meta_title`, `meta_description`, `meta_keywords`, `youtube_embed`, `is_promoted`, `published_at`, `category_slugs[]`, `tag_slugs[]` | Slug derived from the title if omitted. No `published_at` means draft. Refuses a slug held by any post, soft-deleted included. |
-| `update-post` | `slug`/`id`, any field above, `new_slug` | Patches only the fields passed. `category_slugs`/`tag_slugs` replace the whole set. Returns `updated_fields`. |
+| `create-post` | `title`*, `content`*, `slug`, `subtitle`, `intro`, `meta_title`, `meta_description`, `meta_keywords`, `youtube_embed`, `is_promoted`, `published_at`, `category_slugs[]`, `tag_slugs[]`, `sources[]` (`{title, url, note?}`), `questions[]` (`{question, answer}`) | Slug derived from the title if omitted. No `published_at` means draft. Refuses a slug held by any post, soft-deleted included. |
+| `update-post` | `slug`/`id`, any field above, `new_slug` | Patches only the fields passed. `category_slugs`/`tag_slugs`/`sources`/`questions` replace the whole set (`[]` clears a list). Returns `updated_fields`. |
 | `publish-post` | `slug`/`id`, `published_at` | Defaults to now; a future date schedules. |
 | `unpublish-post` | `slug`/`id` | Sets `published_at` to null; row and URL stay. |
 | `delete-post` | `slug`/`id`, `force` (default false) | Soft delete keeps the slug reserved. `force: true` is permanent. |
 | `restore-post` | `slug`/`id` | Comes back with its old publication state. |
 | `set-post-image` | `slug`/`id`, `url` (public http/https, ports 80/443) or `base64`, `filename` (stem only), `collection` (main·small) | JPEG, PNG, WebP or GIF only, checked by content; the extension follows the type. A URL is fetched only from a public address, without redirects. Replaces the slot's image. |
 
-A post in a response carries `id`, `slug`, `title`, `subtitle`, `intro`, `status` (published·draft·trashed), `published_at`, `is_promoted`, `url`, `categories`, `tags`, `meta_*`, `youtube_embed`, `word_count`, `reading_minutes`, `image_url`, `content`. Null fields are omitted. `create-post`/`update-post` add `unknown_categories` when a category slug didn't match.
+A post in a response carries `id`, `slug`, `title`, `subtitle`, `intro`, `status` (published·draft·trashed), `published_at`, `is_promoted`, `url`, `categories`, `tags`, `meta_*`, `youtube_embed`, `word_count`, `reading_minutes`, `image_url`, `sources`, `questions`, `content`. Null fields and empty lists are omitted. `create-post`/`update-post` add `unknown_categories` when a category slug didn't match.
 
 ## Taxonomy
 
