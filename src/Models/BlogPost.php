@@ -11,6 +11,7 @@ use A2ZWeb\ContentManager\Concerns\ResolvesMorphAlias;
 use A2ZWeb\ContentManager\Database\Factories\BlogPostFactory;
 use A2ZWeb\ContentManager\Support\Markdown;
 use A2ZWeb\ContentManager\Support\Models;
+use A2ZWeb\ContentManager\Support\Routes;
 use A2ZWeb\ContentManager\Support\Tables;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -121,6 +122,17 @@ class BlogPost extends Model implements HasMedia
     public function isPublished(): bool
     {
         return $this->published_at !== null && $this->published_at->isPast();
+    }
+
+    /**
+     * The post's public address, or null when the host registers no `show` route.
+     * Every link the package builds (MCP answers, sitemap, content index, feed)
+     * comes from here, so a host whose posts live under more than one route
+     * (a language prefix, say) overrides this one method.
+     */
+    public function publicUrl(): ?string
+    {
+        return Routes::url('show', $this->slug);
     }
 
     /** The post body rendered from markdown to HTML. */

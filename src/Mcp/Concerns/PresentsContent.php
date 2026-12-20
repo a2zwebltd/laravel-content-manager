@@ -22,7 +22,7 @@ trait PresentsContent
             'status' => $post->isPublished() ? 'published' : ($post->trashed() ? 'trashed' : 'draft'),
             'published_at' => $post->published_at?->toIso8601String(),
             'is_promoted' => (bool) $post->is_promoted,
-            'url' => Routes::url('show', $post->slug),
+            'url' => $post->publicUrl(),
             'categories' => $post->relationLoaded('categories')
                 ? $post->categories->pluck('slug')->all()
                 : null,

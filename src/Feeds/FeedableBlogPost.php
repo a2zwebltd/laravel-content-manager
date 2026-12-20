@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace A2ZWeb\ContentManager\Feeds;
 
 use A2ZWeb\ContentManager\Models\BlogPost;
-use A2ZWeb\ContentManager\Support\Routes;
 use Illuminate\Support\Collection;
 use Spatie\Feed\Feedable;
 use Spatie\Feed\FeedItem;
@@ -22,7 +21,7 @@ class FeedableBlogPost extends BlogPost implements Feedable
 {
     public function toFeedItem(): FeedItem
     {
-        $url = Routes::url('show', $this->slug) ?? url('/');
+        $url = $this->publicUrl() ?? url('/');
 
         return FeedItem::create()
             ->id($url)

@@ -27,7 +27,7 @@ class ContentIndex
             ->map(function ($post) use ($withContent): array {
                 return array_filter([
                     'title' => (string) $post->title,
-                    'url' => Routes::url('show', $post->slug),
+                    'url' => $post->publicUrl(),
                     'description' => (string) ($post->intro ?? $post->subtitle ?? ''),
                     'published_at' => $post->published_at,
                     'content' => $withContent ? (string) $post->content : null,

@@ -167,6 +167,7 @@ class BlogPost extends \A2ZWeb\ContentManager\Models\BlogPost
 - `/blog/tag/{tag:slug}` hands a model to a `string` parameter and breaks. Keep plain `{tag}`.
 - A new CMS page 404s until its slug is added to `routes.pages.slugs` (or your app-owned whitelist).
 - Renaming a variable in a host view without changing the controller breaks at render time only.
+- Every post link the package builds (MCP `url`, `ContentUrls`, `ContentIndex`, the feed) comes from `$post->publicUrl()` (since v1.3.0). A host whose posts live under several routes, e.g. a language prefix per locale, overrides `publicUrl()` on its `BlogPost` subclass; otherwise those links point at the default `show` route and 404.
 - `routes.names.*` must match app-owned route names. `Support\Routes::url()` returns `null` for an unknown name, so `ContentUrls` silently drops the row, `ContentIndex` drops the `url` key and the feed links to `url('/')`.
 - Content models must never get a tenant/workspace global scope: public visitors have none.
 - No `having()` without `GROUP BY` in content queries: it breaks on sqlite. Use `whereHas`, as the package does.

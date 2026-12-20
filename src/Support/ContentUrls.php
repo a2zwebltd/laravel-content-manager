@@ -33,7 +33,7 @@ class ContentUrls
             ->latest('published_at')
             ->get()
             ->map(function ($post): ?array {
-                $loc = Routes::url('show', $post->slug);
+                $loc = $post->publicUrl();
 
                 if ($loc === null) {
                     return null;
